@@ -3,6 +3,10 @@ import { motion } from 'framer-motion';
 
 import NavBar from './components/NavBar';
 import Hero from './components/Hero';
+import FloorPanel from './components/FloorPanel';
+import ElevatorCabin from './components/ElevatorCabin';
+import { useElevatorJourney } from './utils/useElevatorJourney';
+import SurfaceMotion from './components/SurfaceMotion';
 import FeatureCards from './components/FeatureCards';
 import ServicesSection, { type Service } from './components/ServicesSection';
 import ElevatorCalculator from './components/ElevatorCalculator';
@@ -67,7 +71,7 @@ const services: Service[] = [
     category: 'Residential Luxury',
     description:
       'Whisper-quiet permanent-magnet gearless traction engineered for luxury duplexes and multi-level residences with zero civil machine rooms.',
-    image: sitePath('residental.jpg'),
+    image: sitePath('residential-optimized.webp'),
     badge: 'Most Popular',
     specs: ['0.4 - 1.0 m/s Speed', 'Zero Machine Room', 'Single Phase 220V', 'Up to G+6 Floors'],
   },
@@ -144,7 +148,7 @@ const projects: Project[] = [
     location: 'Chennai ECR Villa',
     floors: 'G + 1 Floor',
     model: 'Panoramic Glass',
-    image: sitePath('400.png'),
+    image: sitePath('cabin-optimized.webp'),
   },
   {
     title: 'The Continental Villa',
@@ -158,16 +162,21 @@ const projects: Project[] = [
 ];
 
 function App() {
+  const journey = useElevatorJourney();
   const [selectedEstimate, setSelectedEstimate] = useState<string>('');
 
   return (
-    <div className="min-h-screen bg-[#080707] text-[#f4efe6] selection:bg-brand-gold selection:text-[#111]">
+    <div className="feather-site min-h-screen bg-[#080707] text-[#f4efe6] selection:bg-brand-gold selection:text-[#111]">
       {/* Top Glass Navigation */}
       <NavBar />
 
-      <main>
+      <a href="#main-content" className="skip-to-content">Skip to content</a>
+      <ElevatorCabin position={journey.position} closure={journey.closure} />
+      <FloorPanel floor={journey.floor} direction={journey.direction} travelling={journey.travelling} car={journey.car} />
+      <SurfaceMotion />
+      <main id="main-content" tabIndex={-1}>
         {/* Cinematic Hero */}
-        <Hero />
+        <Hero closure={journey.closure} />
 
         {/* Brand Philosophy & About Section */}
         <section

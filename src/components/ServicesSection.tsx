@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { ArrowUpRight, Check, Sparkles } from 'lucide-react';
 
 export interface Service {
@@ -35,19 +34,16 @@ export default function ServicesSection({ services }: ServicesSectionProps) {
         {/* Services Bento Grid */}
         <div className="grid gap-6 sm:grid-cols-2">
           {services.map((service) => (
-            <motion.div
+            <article
               key={service.title}
-              whileHover={{ y: -6 }}
-              transition={{ duration: 0.3 }}
-              className="group relative overflow-hidden rounded-3xl border border-white/10 bg-[#121217] shadow-soft flex flex-col justify-between"
+              data-tilt
+              className="feather-card group relative overflow-hidden flex flex-col justify-between"
             >
               {/* Image banner with overlay */}
               <div className="relative h-72 sm:h-80 w-full overflow-hidden">
-                <div
-                  className="h-full w-full bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
-                  style={{ backgroundImage: `url('${service.image}')` }}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#121217] via-[#121217]/50 to-transparent" />
+                <img src={service.image} alt="" loading="lazy" decoding="async"
+                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#15120f] via-[#15120f]/15 to-transparent" />
 
                 {/* Badge */}
                 <div className="absolute top-4 left-4">
@@ -102,7 +98,7 @@ export default function ServicesSection({ services }: ServicesSectionProps) {
                   </a>
                 </div>
               </div>
-            </motion.div>
+            </article>
           ))}
         </div>
       </div>

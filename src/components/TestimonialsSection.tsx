@@ -33,7 +33,7 @@ const testimonials = [
 
 export default function TestimonialsSection() {
   return (
-    <section className="relative px-4 sm:px-6 lg:px-12 py-20 bg-[#08070b] border-t border-white/10">
+    <section id="testimonials" className="relative px-4 sm:px-6 lg:px-12 py-20 bg-[#08070b] border-t border-white/10">
       <div className="mx-auto max-w-6xl">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">

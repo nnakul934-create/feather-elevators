@@ -65,7 +65,7 @@ export default function ElevatorCalculator({ onSelectEstimate }: ElevatorCalcula
   return (
     <section id="calculator" className="relative px-4 sm:px-6 lg:px-12 py-20 bg-[#0a0a0f] border-t border-white/10">
       {/* Background ambient glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-brand-gold/5 blur-[120px] rounded-full pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(500px,100%)] h-[500px] bg-brand-gold/5 blur-[120px] rounded-full pointer-events-none" />
 
       <div className="mx-auto max-w-6xl relative z-10">
         {/* Header */}

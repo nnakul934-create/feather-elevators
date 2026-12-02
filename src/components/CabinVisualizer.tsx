@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Eye, CheckCircle2, Shield, ArrowRight } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { Sparkles, ArrowRight } from 'lucide-react';
 import { sitePath } from '../utils/sitePath';
 
 const cabinThemes = [
@@ -53,7 +53,7 @@ const cabinThemes = [
     id: 'bespoke',
     name: 'The Villa Heritage',
     category: 'Bespoke Custom',
-    image: sitePath('residental.jpg'),
+    image: sitePath('residential-optimized.webp'),
     description:
       'Rich natural Burmese teak wood veneer harmonized with warm bronze detailing and soft fabric textures.',
     specifications: {
@@ -69,8 +69,24 @@ const cabinThemes = [
 export default function CabinVisualizer() {
   const [selectedCabin, setSelectedCabin] = useState(cabinThemes[0]);
 
+  const reducedMotion = useReducedMotion();
+  const currentRequest = useRef(0);
+
+  async function selectCabin(cabin: typeof selectedCabin) {
+    const request = ++currentRequest.current;
+    if (cabin === selectedCabin) return;
+    const image = new Image();
+    image.src = cabin.image;
+    try {
+      await image.decode();
+    } catch {
+      return;
+    }
+    if (request === currentRequest.current) setSelectedCabin(cabin);
+  }
+
   return (
-    <section className="relative px-4 sm:px-6 lg:px-12 py-20 bg-[#09080b] border-t border-white/10">
+    <section id="cabins" className="relative px-4 sm:px-6 lg:px-12 py-20 bg-[#09080b] border-t border-white/10">
       <div className="mx-auto max-w-6xl">
         {/* Section Heading */}
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
@@ -86,56 +102,35 @@ export default function CabinVisualizer() {
           </p>
         </div>
 
-        {/* Tab Buttons */}
-        <div className="flex flex-wrap justify-center gap-2 sm:gap-3 mb-10">
-          {cabinThemes.map((cabin) => (
-            <button
-              key={cabin.id}
-              onClick={() => setSelectedCabin(cabin)}
-              className={`px-5 py-3 rounded-2xl text-xs sm:text-sm font-semibold transition-all ${
-                selectedCabin.id === cabin.id
-                  ? 'bg-gradient-to-r from-[#ECC876] to-[#C4A664] text-black shadow-gold scale-105 font-bold'
-                  : 'border border-white/10 bg-white/5 text-white/80 hover:bg-white/10'
-              }`}
-            >
-              {cabin.name}
-            </button>
-          ))}
-        </div>
-
-        {/* Visualizer Display Box */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={selectedCabin.id}
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -15 }}
-            transition={{ duration: 0.4 }}
-            className="grid lg:grid-cols-12 gap-8 items-center rounded-3xl border border-white/15 bg-white/[0.02] p-6 sm:p-10 backdrop-blur-2xl shadow-soft"
-          >
-            {/* Image Preview (7 Cols) */}
-            <div className="lg:col-span-7 relative group overflow-hidden rounded-2xl sm:rounded-3xl border border-white/15 shadow-2xl">
-              <div
-                className="h-[340px] sm:h-[450px] w-full bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
-                style={{ backgroundImage: `url('${selectedCabin.image}')` }}
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20" />
-
-              <div className="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 flex items-center justify-between">
-                <div>
-                  <span className="text-[0.65rem] uppercase tracking-[0.25em] text-brand-gold font-bold">
-                    {selectedCabin.category}
-                  </span>
-                  <h3 className="text-xl sm:text-2xl font-serif text-white font-bold">{selectedCabin.name}</h3>
-                </div>
-                <div className="h-10 w-10 rounded-full bg-black/60 border border-brand-gold/40 flex items-center justify-center text-brand-gold backdrop-blur-md">
-                  <Eye className="h-4 w-4" />
-                </div>
+        <div className="cabin-studio p-4 sm:p-8 lg:p-10">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 mb-6 sm:mb-9" role="group" aria-label="Cabin finishes">
+            {cabinThemes.map((cabin) => (
+              <button key={cabin.id} type="button" aria-pressed={selectedCabin.id === cabin.id}
+                onClick={() => void selectCabin(cabin)}
+                className="rounded-md border border-white/15 bg-white/5 px-3 py-3 text-sm font-semibold text-white transition-colors hover:border-brand-gold">
+                {cabin.name}
+              </button>
+            ))}
+          </div>
+          <div className="grid lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+            <div className="cabin-image lg:col-span-7 relative overflow-hidden rounded-md border border-white/15 bg-[#1b1510]">
+              <AnimatePresence initial={false}>
+                <motion.img key={selectedCabin.id} src={selectedCabin.image} alt=""
+                  loading={selectedCabin === cabinThemes[0] ? 'lazy' : 'eager'} decoding="async"
+                  initial={reducedMotion ? false : { opacity: 0, scale: 1.04 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: reducedMotion ? 0 : 0.42 }}
+                />
+              </AnimatePresence>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+              <div className="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6">
+                <span className="text-xs uppercase tracking-wider text-brand-gold font-bold">{selectedCabin.category}</span>
+                <h3 className="text-2xl sm:text-3xl text-white">{selectedCabin.name}</h3>
               </div>
             </div>
-
             {/* Specifications Details (5 Cols) */}
-            <div className="lg:col-span-5 space-y-6">
+            <div className="lg:col-span-5 space-y-6" aria-live="polite">
               <div>
                 <span className="text-xs uppercase tracking-[0.2em] text-brand-gold font-semibold">
                   Architectural Specifications
@@ -167,8 +162,8 @@ export default function CabinVisualizer() {
                 </a>
               </div>
             </div>
-          </motion.div>
-        </AnimatePresence>
+          </div>
+        </div>
       </div>
     </section>
   );

@@ -51,6 +51,7 @@ export default function ProjectsSection({ projects }: ProjectsSectionProps) {
               <button
                 key={cat}
                 type="button"
+                aria-pressed={selectedCategory === cat}
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider transition ${
                   selectedCategory === cat
@@ -66,27 +67,26 @@ export default function ProjectsSection({ projects }: ProjectsSectionProps) {
 
         {/* Projects Grid */}
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredProjects.map((project, index) => (
+          {filteredProjects.map((project) => (
             <motion.div
-              key={project.title + index}
+              key={project.title}
               layout
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
               transition={{ duration: 0.35 }}
-              onClick={() => setActiveModalProject(project)}
-              className="group relative cursor-pointer overflow-hidden rounded-3xl border border-white/10 bg-[#14151b] shadow-soft flex flex-col justify-between hover:border-brand-gold/40 transition-all duration-300"
+              className="group relative overflow-hidden rounded-lg border border-brand-gold/25 bg-[#191510] flex flex-col justify-between hover:border-brand-gold/40 transition-all duration-300"
             >
+              <button type="button" className="absolute inset-0 z-10 cursor-pointer focus-visible:outline-offset-[-4px]"
+                aria-label={"View details for " + project.title} onClick={() => setActiveModalProject(project)} />
               {/* Image */}
               <div className="relative h-72 sm:h-80 w-full overflow-hidden">
-                <div
-                  className="h-full w-full bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
-                  style={{ backgroundImage: `url('${project.image}')` }}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#14151b] via-[#14151b]/40 to-transparent" />
+                <img src={project.image} alt="" loading="lazy" decoding="async"
+                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#191510] via-[#191510]/20 to-transparent" />
 
                 {/* Hover overlay with zoom icon */}
-                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                   <span className="flex items-center gap-2 rounded-full bg-brand-gold px-4 py-2 text-xs font-bold text-black uppercase tracking-wider shadow-gold">
                     <Eye className="h-3.5 w-3.5" />
                     View Details

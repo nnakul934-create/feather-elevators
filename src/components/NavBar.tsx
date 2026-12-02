@@ -8,7 +8,7 @@ const navLinks = [
   { label: 'Home', href: '#home' },
   { label: 'About', href: '#about' },
   { label: 'Models', href: '#services' },
-  { label: 'Estimator', href: '#calculator', badge: 'New' },
+  { label: 'Estimator', href: '#calculator' },
   { label: 'Gallery', href: '#projects' },
   { label: 'Comparison', href: '#specs' },
   { label: 'FAQ', href: '#faq' },
@@ -23,6 +23,7 @@ export default function NavBar() {
     const handleScroll = () => {
       setScrolled(window.scrollY > 30);
     };
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -34,13 +35,17 @@ export default function NavBar() {
 
   // Lock background scroll when mobile menu is open
   useEffect(() => {
-    if (mobileMenuOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
-    }
+    if (!mobileMenuOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const desktop = window.matchMedia('(min-width: 1440px)');
+    const closeOnDesktop = () => {
+      if (desktop.matches) setMobileMenuOpen(false);
+    };
+    desktop.addEventListener('change', closeOnDesktop);
     return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = previous;
+      desktop.removeEventListener('change', closeOnDesktop);
     };
   }, [mobileMenuOpen]);
 
@@ -50,11 +55,8 @@ export default function NavBar() {
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: 'easeOut' }}
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-          scrolled
-            ? 'bg-[#080707]/90 backdrop-blur-xl border-b border-brand-gold/15 py-3 shadow-lg shadow-black/40'
-            : 'bg-gradient-to-b from-black/80 via-black/40 to-transparent py-4 sm:py-5'
-        }`}
+        data-frosted={scrolled || mobileMenuOpen}
+        className="feather-nav fixed inset-x-0 top-0 z-50 py-3 sm:py-4"
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           {/* Logo */}
@@ -63,7 +65,7 @@ export default function NavBar() {
           </a>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden items-center gap-7 xl:gap-8 lg:flex">
+          <nav className="hidden items-center gap-3 min-[1440px]:flex xl:gap-4">
             {navLinks.map((link) => (
               <a
                 key={link.label}
@@ -71,17 +73,12 @@ export default function NavBar() {
                 className="relative text-xs uppercase tracking-[0.22em] text-[#d6c9b8] transition-colors duration-200 hover:text-brand-gold py-1"
               >
                 <span>{link.label}</span>
-                {link.badge && (
-                  <span className="ml-1.5 rounded-full bg-brand-gold/20 px-1.5 py-0.5 text-[0.6rem] font-semibold text-brand-gold tracking-normal">
-                    {link.badge}
-                  </span>
-                )}
               </a>
             ))}
           </nav>
 
           {/* Desktop Right Action Buttons */}
-          <div className="hidden lg:flex items-center gap-3">
+          <div className="hidden min-[1440px]:flex items-center gap-2">
             <a
               href="tel:9880868893"
               className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2.5 text-xs font-medium tracking-wider text-brand-cream transition hover:border-brand-gold hover:text-brand-gold hover:bg-white/10"
@@ -104,13 +101,14 @@ export default function NavBar() {
             <a
               href="#contact"
               className="relative overflow-hidden rounded-full bg-gradient-to-r from-[#ECC876] via-[#C4A664] to-[#A3823A] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.2em] text-[#0a0a0b] shadow-gold transition hover:scale-105 active:scale-95"
+              data-magnetic
             >
               Get a Quote
             </a>
           </div>
 
           {/* Mobile Right Quick Action & Hamburger Button */}
-          <div className="flex items-center gap-2 lg:hidden">
+          <div className="flex items-center gap-2 min-[1440px]:hidden">
             <a
               href="tel:9880868893"
               className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-gold/15 border border-brand-gold/30 text-brand-gold"
@@ -121,6 +119,7 @@ export default function NavBar() {
 
             <a
               href="#contact"
+              onClick={handleLinkClick}
               className="rounded-full bg-brand-gold px-3.5 py-2 text-[0.7rem] font-bold uppercase tracking-wider text-black sm:text-xs sm:px-4"
             >
               Quote
@@ -131,6 +130,7 @@ export default function NavBar() {
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:bg-white/20 active:scale-95"
               aria-label={mobileMenuOpen ? 'Close Menu' : 'Open Menu'}
+              aria-controls="mobile-navigation"
               aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -147,7 +147,8 @@ export default function NavBar() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-40 bg-black/80 backdrop-blur-xl lg:hidden flex flex-col justify-between pt-24 pb-8 px-6 overflow-y-auto"
+            id="mobile-navigation"
+            className="fixed inset-0 z-40 bg-black/80 backdrop-blur-xl min-[1440px]:hidden flex flex-col justify-between pt-24 pb-8 px-6 overflow-y-auto"
           >
             {/* Top decorative line */}
             <div className="space-y-6">
@@ -174,13 +175,7 @@ export default function NavBar() {
                       {link.label === 'Estimator' && <Calculator className="h-4 w-4 text-brand-gold" />}
                       {link.label}
                     </span>
-                    {link.badge ? (
-                      <span className="rounded-full bg-brand-gold/20 px-2.5 py-0.5 text-xs text-brand-gold">
-                        {link.badge}
-                      </span>
-                    ) : (
-                      <ArrowRight className="h-4 w-4 text-white/30" />
-                    )}
+                    <ArrowRight className="h-4 w-4 text-white/30" />
                   </motion.a>
                 ))}
               </div>

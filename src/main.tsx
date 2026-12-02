@@ -1,6 +1,7 @@
 import React, { Suspense, lazy } from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';
+import { MotionConfig } from 'framer-motion';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
 const App = lazy(() => import('./App'));
@@ -24,13 +25,15 @@ function LoadingScreen() {
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <Suspense fallback={<LoadingScreen />}>
-        <Routes>
-          <Route path="/" element={<App />} />
-          <Route path="/admin" element={<AdminQuote />} />
-          <Route path="/quotation" element={<GetQuotation />} />
-        </Routes>
-      </Suspense>
+      <MotionConfig reducedMotion="user">
+        <Suspense fallback={<LoadingScreen />}>
+          <Routes>
+            <Route path="/" element={<App />} />
+            <Route path="/admin" element={<AdminQuote />} />
+            <Route path="/quotation" element={<GetQuotation />} />
+          </Routes>
+        </Suspense>
+      </MotionConfig>
     </BrowserRouter>
   </React.StrictMode>
 );
