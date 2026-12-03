@@ -4,6 +4,7 @@ import { saveAs } from 'file-saver';
 import { useMemo, useState } from 'react';
 import { ArrowLeft, FileDown, ShieldCheck, CheckCircle2, Sparkles, Building, User, IndianRupee, Layers } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
+import QuotationSearchPanel from '../components/QuotationSearchPanel';
 import { sitePath } from '../utils/sitePath';
 
 export default function AdminQuote() {
@@ -159,6 +160,9 @@ export default function AdminQuote() {
             </span>
           </div>
         </div>
+
+        {/* Quotation Archive Search */}
+        <QuotationSearchPanel />
 
         {/* Dashboard Box */}
         <div className="rounded-3xl border border-white/15 bg-white/[0.03] p-6 sm:p-10 backdrop-blur-2xl shadow-2xl">

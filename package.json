@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "test": "node --test tests/elevator-track.test.mjs",
+    "test": "node --test tests/elevator-track.test.mjs tests/quotation-files.test.mjs",
     "build": "tsc && vite build",
     "preview": "vite preview"
   },
